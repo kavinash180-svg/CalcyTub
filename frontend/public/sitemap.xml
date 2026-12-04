@@ -21,11 +21,6 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://calcytub.com/articles</loc>
-    <priority>0.6</priority>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
     <loc>https://calcytub.com/about</loc>
     <priority>0.4</priority>
     <changefreq>monthly</changefreq>
@@ -57,26 +52,6 @@
   </url>
   <url>
     <loc>https://calcytub.com/health</loc>
-    <priority>0.7</priority>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://calcytub.com/business</loc>
-    <priority>0.7</priority>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://calcytub.com/marketing</loc>
-    <priority>0.7</priority>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://calcytub.com/construction</loc>
-    <priority>0.7</priority>
-    <changefreq>weekly</changefreq>
-  </url>
-  <url>
-    <loc>https://calcytub.com/converters</loc>
     <priority>0.7</priority>
     <changefreq>weekly</changefreq>
   </url>
