@@ -2,8 +2,14 @@
   RewriteEngine On
   RewriteBase /
 
+  # 1) If a pre-generated page exists (/about -> about.html), serve it
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
 
+  # 2) Everything else: single-page app fallback (unchanged)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.html [L]
 </IfModule>
