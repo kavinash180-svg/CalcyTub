@@ -50,30 +50,83 @@ export const financeCalculators = [
       { key: "rate", label: "Annual Interest Rate", type: "number", suffix: "%", min: 0.01, max: 50, defaultValue: 8.5, step: 0.05 },
       { key: "years", label: "Loan Tenure", type: "number", suffix: "years", min: 1, max: 40, defaultValue: 20, step: 1 },
     ],
-    compute: ({ amount, rate, years }) => {
-      const { emi, totalInterest, yearly } = buildAmortization(amount, rate, years);
-      const total = emi * Math.round(years * 12);
-      return {
-        results: [
-          { label: "Monthly EMI", value: emi, format: "currency", currency: "INR", primary: true },
-          { label: "Total Interest", value: totalInterest, format: "currency", currency: "INR" },
-          { label: "Total Payment", value: total, format: "currency", currency: "INR" },
-        ],
-        breakdown: {
-          title: "Yearly Amortization",
-          columns: ["Year", "Principal", "Interest", "Balance"],
-          rows: yearly.map((y) => [
-            y.year,
-            { value: y.principal, format: "currency", currency: "INR" },
-            { value: y.interest, format: "currency", currency: "INR" },
-            { value: y.balance, format: "currency", currency: "INR" },
-          ]),
-        },
-      };
+    compute: ({ amount, rate, years, tenureUnit = "years" }) => {
+  const principal = Number(amount);
+  const annualRate = Number(rate);
+  const tenureValue = Number(years);
+
+  if (!Number.isFinite(principal) || principal < 10000) {
+    throw new Error("Enter a loan amount of at least ₹10,000.");
+  }
+
+  if (
+    !Number.isFinite(annualRate) ||
+    annualRate < 0.01 ||
+    annualRate > 50
+  ) {
+    throw new Error("Enter an interest rate between 0.01% and 50%.");
+  }
+
+  if (!Number.isFinite(tenureValue) || tenureValue <= 0) {
+    throw new Error("Enter a valid loan tenure.");
+  }
+
+  const n =
+    tenureUnit === "months"
+      ? tenureValue
+      : Math.round(tenureValue * 12);
+
+  if (!Number.isInteger(n) || n < 1 || n > 480) {
+    throw new Error("Loan tenure must be between 1 and 480 months.");
+  }
+
+  const tenureYears = n / 12;
+
+  const { emi, totalInterest, yearly } = buildAmortization(
+    principal,
+    annualRate,
+    tenureYears
+  );
+
+  const total = emi * n;
+
+  return {
+    results: [
+      {
+        label: "Monthly EMI",
+        value: emi,
+        format: "currency",
+        currency: "INR",
+        primary: true,
+      },
+      {
+        label: "Total Interest",
+        value: totalInterest,
+        format: "currency",
+        currency: "INR",
+      },
+      {
+        label: "Total Payment",
+        value: total,
+        format: "currency",
+        currency: "INR",
+      },
+    ],
+    breakdown: {
+      title: "Yearly Amortization",
+      columns: ["Year", "Principal", "Interest", "Balance"],
+      rows: yearly.map((y) => [
+        y.year,
+        { value: y.principal, format: "currency", currency: "INR" },
+        { value: y.interest, format: "currency", currency: "INR" },
+        { value: y.balance, format: "currency", currency: "INR" },
+      ]),
     },
+  };
+},
     formula: "EMI = P × r × (1 + r)ⁿ / ((1 + r)ⁿ − 1)",
     howItWorks:
-      "The EMI is derived using the reducing-balance method. P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100) and n is the total number of monthly instalments (years × 12).",
+  "The EMI is calculated using the reducing-balance method. P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100), and n is the total number of monthly instalments. Tenure can be entered in years or months.",
     workedExample:
       "For a ₹50,00,000 loan at 8.5% for 20 years: r = 0.085/12 ≈ 0.00708, n = 240. EMI ≈ ₹43,391, total interest ≈ ₹54,13,879.",
     assumptions: [
